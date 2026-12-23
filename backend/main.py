@@ -27,7 +27,7 @@ llm = ChatGroq(
     temperature=0
 )
 
-FILE_PATH = "faiss.pkl"
+FILE_PATH = "faiss_index"
 
 
 @app.get("/")
@@ -78,8 +78,7 @@ def process(request: URLRequest):
 
     vectorstore = FAISS.from_documents(chunks, embeddings)
 
-    with open(FILE_PATH, "wb") as f:
-        pickle.dump(vectorstore, f)
+    vectorstore.save_local(FILE_PATH)
 
     return {
         "message": "URLs processed successfully",
@@ -90,9 +89,18 @@ def ask(request: QUESTIONRequest):
 
     if not os.path.exists(FILE_PATH):
         return {"answer": "Please process URLs first"}
+    from langchain_community.vectorstores import FAISS
+    from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
-    with open(FILE_PATH, "rb") as f:
-        vectorstore = pickle.load(f)
+    embeddings = GoogleGenerativeAIEmbeddings(
+        model="models/gemini-embedding-001"
+    )
+    vectorstore = FAISS.load_local(
+        FILE_PATH,
+        embeddings,
+        allow_dangerous_deserialization=True
+    )
+
 
     retriever = vectorstore.as_retriever(
         search_type="similarity",
