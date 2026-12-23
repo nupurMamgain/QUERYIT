@@ -1,13 +1,14 @@
 import os
 import pickle
+from dotenv import load_dotenv
+load_dotenv()
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from langchain_groq import ChatGroq
-from dotenv import load_dotenv
 
-from models import URLRequest, QUESTIONRequest
 
-load_dotenv()
+from backend.models import URLRequest, QUESTIONRequest
+
 
 app = FastAPI()
 
@@ -40,7 +41,7 @@ def process(request: URLRequest):
     from langchain_community.document_loaders import WebBaseLoader
     from langchain_text_splitters import RecursiveCharacterTextSplitter
     from langchain_community.vectorstores import FAISS
-    from langchain_community.embeddings import HuggingFaceEmbeddings
+    from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
     urls = [u.strip() for u in request.urls if u.strip()]
 
@@ -71,9 +72,9 @@ def process(request: URLRequest):
 
     chunks = splitter.split_documents(docs)
     
-    embeddings = HuggingFaceEmbeddings(
-        model_name="sentence-transformers/all-MiniLM-L6-v2"
-    )
+    embeddings = GoogleGenerativeAIEmbeddings(
+    model="models/gemini-embedding-001"
+)
 
     vectorstore = FAISS.from_documents(chunks, embeddings)
 
