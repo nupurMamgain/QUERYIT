@@ -87,7 +87,7 @@ const handleSubmit = async () => {
     setLoading(true);
 
     // STEP 1: send URLs
-    await fetch("https://compassionate-dedication-production-52cb.up.railway.app/process-urls", {
+   await fetch(`${import.meta.env.VITE_API_URL}/process-urls`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -98,7 +98,7 @@ const handleSubmit = async () => {
     });
 
     // STEP 2: ask question
-    const response = await fetch("https://compassionate-dedication-production-52cb.up.railway.app/ask", {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/ask`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
